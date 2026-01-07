@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shift Technology - Document Intelligence Pipeline</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #8b5cf6;
+            --primary-dark: #7c3aed;
+            --secondary: #06b6d4;
+            --accent: #f59e0b;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --bg-dark: #0a0a14;
+            --bg-card: #12121f;
+            --bg-elevated: #1a1a2e;
+            --text-primary: #f5f3ff;
+            --text-secondary: #c4b5fd;
+            --text-muted: #a78bfa;
+            --border: #3730a3;
+            --gradient-main: linear-gradient(135deg, #8b5cf6 0%, #06b6d4 100%);
+            --gradient-accent: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(ellipse at 20% 30%, rgba(139, 92, 246, 0.1) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 70%, rgba(6, 182, 212, 0.08) 0%, transparent 50%);
+        }
+
+        .header {
+            background: rgba(18, 18, 31, 0.95);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(20px);
+        }
+
+        .header-content {
+            max-width: 1800px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-icon {
+            width: 44px;
+            height: 44px;
+            background: var(--gradient-main);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            box-shadow: 0 4px 20px rgba(139, 92, 246, 0.3);
+        }
+
+        .logo-text {
+            font-size: 1.4rem;
+            font-weight: 700;
+            background: var(--gradient-main);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo-subtitle {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        .header-badges {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .badge {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 0.4rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+        }
+
+        .badge.active {
+            background: rgba(139, 92, 246, 0.2);
+            border-color: var(--primary);
+            color: var(--primary);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        .main {
+            max-width: 1800px;
+            margin: 0 auto;
+            padding: 1.5rem 2rem;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 1rem 0 1.5rem;
+        }
+
+        .hero h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            background: var(--gradient-main);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        /* Upload Zone */
+        .upload-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .upload-zone {
+            background: var(--bg-card);
+            border: 2px dashed var(--border);
+            border-radius: 16px;
+            padding: 2.5rem 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .upload-zone:hover {
+            border-color: var(--primary);
+            background: rgba(139, 92, 246, 0.05);
+        }
+
+        .upload-zone.dragover {
+            border-color: var(--primary);
+            background: rgba(139, 92, 246, 0.1);
+        }
+
+        .upload-icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .upload-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.4rem;
+        }
+
+        .upload-desc {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .upload-formats {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .format-badge {
+            background: var(--bg-elevated);
+            padding: 0.3rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+        }
+
+        /* Sample Documents */
+        .sample-docs {
+            margin-top: 1.25rem;
+        }
+
+        .sample-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 0.75rem;
+            text-align: center;
+        }
+
+        .sample-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 0.75rem;
+        }
+
+        @media (max-width: 900px) {
+            .sample-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+
+        .sample-card {
+            background: var(--bg-card);
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            padding: 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .sample-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .sample-card.selected {
+            border-color: var(--primary);
+            background: rgba(139, 92, 246, 0.1);
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.2);
+        }
+
+        .sample-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .sample-name {
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-bottom: 0.2rem;
+        }
+
+        .sample-type {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+        }
+
+        /* Dashboard Grid */
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 1200px) {
+            .dashboard { grid-template-columns: 1fr; }
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .card-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-body { padding: 1.25rem; }
+
+        /* Processing Pipeline */
+        .pipeline-flow {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            margin-bottom: 1.5rem;
+            overflow-x: auto;
+            padding-bottom: 0.5rem;
+        }
+
+        .pipeline-stage {
+            flex: 1;
+            min-width: 100px;
+            background: var(--bg-elevated);
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            padding: 0.75rem;
+            text-align: center;
+            position: relative;
+            transition: all 0.3s;
+        }
+
+        .pipeline-stage::after {
+            content: '▶';
+            position: absolute;
+            right: -14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            z-index: 2;
+        }
+
+        .pipeline-stage:last-child::after { display: none; }
+
+        .pipeline-stage.complete {
+            border-color: var(--success);
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .pipeline-stage.active {
+            border-color: var(--primary);
+            background: rgba(139, 92, 246, 0.1);
+            animation: stagePulse 1.5s infinite;
+        }
+
+        @keyframes stagePulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0.4); }
+            50% { box-shadow: 0 0 15px 3px rgba(139, 92, 246, 0.2); }
+        }
+
+        .stage-icon {
+            font-size: 1.2rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .stage-name {
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .stage-status {
+            font-size: 0.6rem;
+            color: var(--text-muted);
+            margin-top: 0.2rem;
+        }
+
+        .stage-status.active { color: var(--primary); }
+
+        /* Document Preview */
+        .doc-preview {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .preview-panel {
+            background: var(--bg-elevated);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .preview-header {
+            background: var(--bg-dark);
+            padding: 0.6rem 1rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .preview-content {
+            padding: 1rem;
+            min-height: 200px;
+            font-size: 0.75rem;
+        }
+
+        .doc-image {
+            width: 100%;
+            height: 200px;
+            background: var(--bg-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: var(--text-muted);
+        }
+
+        /* Extracted Fields */
+        .extracted-fields {
+            margin-bottom: 1.5rem;
+        }
+
+        .section-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .field-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+        }
+
+        .field-item {
+            background: var(--bg-elevated);
+            border-radius: 8px;
+            padding: 0.75rem;
+            border-left: 3px solid var(--primary);
+        }
+
+        .field-item.high-conf { border-left-color: var(--success); }
+        .field-item.medium-conf { border-left-color: var(--warning); }
+        .field-item.low-conf { border-left-color: var(--danger); }
+
+        .field-label {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-bottom: 0.25rem;
+        }
+
+        .field-value {
+            font-size: 0.85rem;
+            font-weight: 600;
+            font-family: 'IBM Plex Mono', monospace;
+        }
+
+        .field-confidence {
+            font-size: 0.6rem;
+            color: var(--success);
+            margin-top: 0.25rem;
+        }
+
+        /* Damage Detection */
+        .damage-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .damage-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.75rem;
+        }
+
+        .damage-item {
+            background: var(--bg-elevated);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .damage-image {
+            height: 100px;
+            background: var(--bg-dark);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+        }
+
+        .damage-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border: 3px solid transparent;
+        }
+
+        .damage-overlay.detected {
+            border-color: var(--danger);
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        .damage-bbox {
+            position: absolute;
+            border: 2px solid var(--danger);
+            background: rgba(239, 68, 68, 0.2);
+        }
+
+        .damage-info {
+            padding: 0.75rem;
+        }
+
+        .damage-type {
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .damage-detail {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+        }
+
+        .damage-severity {
+            display: inline-block;
+            padding: 0.15rem 0.4rem;
+            border-radius: 4px;
+            font-size: 0.6rem;
+            font-weight: 600;
+            margin-top: 0.4rem;
+        }
+
+        .damage-severity.high { background: rgba(239, 68, 68, 0.2); color: var(--danger); }
+        .damage-severity.medium { background: rgba(245, 158, 11, 0.2); color: var(--warning); }
+        .damage-severity.low { background: rgba(16, 185, 129, 0.2); color: var(--success); }
+
+        /* Validation Results */
+        .validation-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .validation-list {
+            background: var(--bg-elevated);
+            border-radius: 10px;
+        }
+
+        .validation-item {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .validation-item:last-child { border-bottom: none; }
+
+        .validation-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+        }
+
+        .validation-icon.pass { background: rgba(16, 185, 129, 0.2); }
+        .validation-icon.fail { background: rgba(239, 68, 68, 0.2); }
+        .validation-icon.warn { background: rgba(245, 158, 11, 0.2); }
+
+        .validation-content { flex: 1; }
+
+        .validation-title {
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .validation-detail {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        /* Accuracy Metrics */
+        .accuracy-card {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.15) 0%, rgba(6, 182, 212, 0.15) 100%);
+            border: 1px solid var(--primary);
+            border-radius: 12px;
+            padding: 1.25rem;
+            text-align: center;
+        }
+
+        .accuracy-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            font-family: 'IBM Plex Mono', monospace;
+            background: var(--gradient-main);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .accuracy-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+        }
+
+        .accuracy-detail {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-top: 0.5rem;
+        }
+
+        /* Processing Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+        }
+
+        .stat-item {
+            background: var(--bg-elevated);
+            border-radius: 10px;
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.3rem;
+            font-weight: 700;
+            font-family: 'IBM Plex Mono', monospace;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+
+        /* Model Info */
+        .model-list {
+            background: var(--bg-elevated);
+            border-radius: 10px;
+        }
+
+        .model-item {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .model-item:last-child { border-bottom: none; }
+
+        .model-name {
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .model-version {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            font-family: 'IBM Plex Mono', monospace;
+        }
+
+        /* Output Preview */
+        .output-section {
+            margin-bottom: 1rem;
+        }
+
+        .output-json {
+            background: var(--bg-dark);
+            border-radius: 8px;
+            padding: 1rem;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.7rem;
+            max-height: 200px;
+            overflow-y: auto;
+            color: var(--text-secondary);
+        }
+
+        .json-key { color: var(--primary); }
+        .json-string { color: var(--success); }
+        .json-number { color: var(--warning); }
+
+        /* Buttons */
+        .btn {
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--gradient-main);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 25px rgba(139, 92, 246, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--bg-elevated);
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-dark);
+            border-color: var(--primary);
+        }
+
+        .action-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+        }
+
+        .btn-full { grid-column: 1 / -1; }
+
+        /* Processing Log */
+        .log-panel {
+            background: var(--bg-dark);
+            border-radius: 8px;
+            padding: 0.75rem;
+            height: 150px;
+            overflow-y: auto;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.7rem;
+        }
+
+        .log-entry {
+            padding: 0.25rem 0;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .log-time { color: var(--text-muted); flex-shrink: 0; }
+        .log-message { color: var(--text-secondary); }
+        .log-message.success { color: var(--success); }
+        .log-message.info { color: var(--primary); }
+        .log-message.warning { color: var(--warning); }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">📄</div>
+                <div>
+                    <div class="logo-text">Shift Technology</div>
+                    <div class="logo-subtitle">Document Intelligence</div>
+                </div>
+            </div>
+            <div class="header-badges">
+                <span class="badge active">● Processing</span>
+                <span class="badge">LayoutLM</span>
+                <span class="badge">YOLO v8</span>
+                <span class="badge">GPT-4 Vision</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="main">
+        <div class="hero">
+            <h1>📊 Multimodal Document Intelligence Pipeline</h1>
+            <p>AI-powered extraction, classification, damage detection, and validation from insurance documents</p>
+        </div>
+
+        <!-- Upload Section -->
+        <div class="upload-section">
+            <div class="upload-zone" id="uploadZone">
+                <div class="upload-icon">📁</div>
+                <div class="upload-title">Drop Insurance Documents or Click to Upload</div>
+                <div class="upload-desc">Claim forms, medical reports, repair estimates, damage photos</div>
+                <div class="upload-formats">
+                    <span class="format-badge">PDF</span>
+                    <span class="format-badge">JPEG/PNG</span>
+                    <span class="format-badge">TIFF</span>
+                    <span class="format-badge">DOCX</span>
+                    <span class="format-badge">Multi-page</span>
+                </div>
+            </div>
+
+            <div class="sample-docs">
+                <div class="sample-label">Or select sample documents to process:</div>
+                <div class="sample-grid">
+                    <div class="sample-card selected" onclick="selectSample('claim')">
+                        <div class="sample-icon">📋</div>
+                        <div class="sample-name">Claim Form</div>
+                        <div class="sample-type">Auto Collision</div>
+                    </div>
+                    <div class="sample-card" onclick="selectSample('medical')">
+                        <div class="sample-icon">🏥</div>
+                        <div class="sample-name">Medical Report</div>
+                        <div class="sample-type">Injury Assessment</div>
+                    </div>
+                    <div class="sample-card" onclick="selectSample('repair')">
+                        <div class="sample-icon">🔧</div>
+                        <div class="sample-name">Repair Estimate</div>
+                        <div class="sample-type">Body Shop Quote</div>
+                    </div>
+                    <div class="sample-card" onclick="selectSample('photos')">
+                        <div class="sample-icon">📸</div>
+                        <div class="sample-name">Damage Photos</div>
+                        <div class="sample-type">Vehicle Images (4)</div>
+                    </div>
+                    <div class="sample-card" onclick="selectSample('police')">
+                        <div class="sample-icon">👮</div>
+                        <div class="sample-name">Police Report</div>
+                        <div class="sample-type">Accident Record</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Dashboard -->
+        <div class="dashboard">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">⚙️ Processing Pipeline</h3>
+                    <span style="font-size: 0.75rem; color: var(--success);">● Active</span>
+                </div>
+                <div class="card-body">
+                    <!-- Pipeline Stages -->
+                    <div class="pipeline-flow">
+                        <div class="pipeline-stage complete" id="stage1">
+                            <div class="stage-icon">📥</div>
+                            <div class="stage-name">Ingest</div>
+                            <div class="stage-status">Done</div>
+                        </div>
+                        <div class="pipeline-stage complete" id="stage2">
+                            <div class="stage-icon">🔍</div>
+                            <div class="stage-name">OCR</div>
+                            <div class="stage-status">Done</div>
+                        </div>
+                        <div class="pipeline-stage complete" id="stage3">
+                            <div class="stage-icon">📑</div>
+                            <div class="stage-name">Classify</div>
+                            <div class="stage-status">Done</div>
+                        </div>
+                        <div class="pipeline-stage active" id="stage4">
+                            <div class="stage-icon">📝</div>
+                            <div class="stage-name">Extract</div>
+                            <div class="stage-status active">Processing</div>
+                        </div>
+                        <div class="pipeline-stage" id="stage5">
+                            <div class="stage-icon">🔎</div>
+                            <div class="stage-name">Detect</div>
+                            <div class="stage-status">Pending</div>
+                        </div>
+                        <div class="pipeline-stage" id="stage6">
+                            <div class="stage-icon">✅</div>
+                            <div class="stage-name">Validate</div>
+                            <div class="stage-status">Pending</div>
+                        </div>
+                    </div>
+
+                    <!-- Document Preview -->
+                    <div class="doc-preview">
+                        <div class="preview-panel">
+                            <div class="preview-header">
+                                <span>📄</span> Original Document
+                            </div>
+                            <div class="doc-image">📋</div>
+                        </div>
+                        <div class="preview-panel">
+                            <div class="preview-header">
+                                <span>🔍</span> Extracted Text (OCR)
+                            </div>
+                            <div class="preview-content" id="ocrPreview">
+                                <div style="color: var(--text-muted); margin-bottom: 0.5rem;">INSURANCE CLAIM FORM</div>
+                                <div style="margin-bottom: 0.3rem;"><span style="color: var(--primary);">Policy Number:</span> POL-2024-78432-DE</div>
+                                <div style="margin-bottom: 0.3rem;"><span style="color: var(--primary);">Claimant:</span> Hans Mueller</div>
+                                <div style="margin-bottom: 0.3rem;"><span style="color: var(--primary);">Date of Loss:</span> 28/12/2024</div>
+                                <div style="margin-bottom: 0.3rem;"><span style="color: var(--primary);">Location:</span> Munich, Germany</div>
+                                <div style="margin-bottom: 0.3rem;"><span style="color: var(--primary);">Description:</span> Front-end collision at intersection. Other driver ran red light.</div>
+                                <div style="margin-bottom: 0.3rem;"><span style="color: var(--primary);">Estimated Damage:</span> €12,450</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Extracted Fields -->
+                    <div class="extracted-fields">
+                        <div class="section-title">📝 Extracted Information</div>
+                        <div class="field-grid">
+                            <div class="field-item high-conf">
+                                <div class="field-label">Policy Number</div>
+                                <div class="field-value">POL-2024-78432-DE</div>
+                                <div class="field-confidence">Confidence: 99.2%</div>
+                            </div>
+                            <div class="field-item high-conf">
+                                <div class="field-label">Claimant Name</div>
+                                <div class="field-value">Hans Mueller</div>
+                                <div class="field-confidence">Confidence: 98.7%</div>
+                            </div>
+                            <div class="field-item high-conf">
+                                <div class="field-label">Date of Loss</div>
+                                <div class="field-value">2024-12-28</div>
+                                <div class="field-confidence">Confidence: 97.8%</div>
+                            </div>
+                            <div class="field-item medium-conf">
+                                <div class="field-label">Claimed Amount</div>
+                                <div class="field-value">€12,450.00</div>
+                                <div class="field-confidence" style="color: var(--warning);">Confidence: 89.4%</div>
+                            </div>
+                            <div class="field-item high-conf">
+                                <div class="field-label">Vehicle Make/Model</div>
+                                <div class="field-value">BMW 3 Series (2022)</div>
+                                <div class="field-confidence">Confidence: 96.1%</div>
+                            </div>
+                            <div class="field-item high-conf">
+                                <div class="field-label">License Plate</div>
+                                <div class="field-value">M-AB 1234</div>
+                                <div class="field-confidence">Confidence: 99.5%</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Damage Detection -->
+                    <div class="damage-section">
+                        <div class="section-title">🔎 Damage Detection (Computer Vision)</div>
+                        <div class="damage-grid">
+                            <div class="damage-item">
+                                <div class="damage-image">
+                                    🚗
+                                    <div class="damage-overlay detected">
+                                        <div class="damage-bbox" style="top: 20%; left: 10%; width: 40%; height: 30%;"></div>
+                                    </div>
+                                </div>
+                                <div class="damage-info">
+                                    <div class="damage-type">Front Bumper</div>
+                                    <div class="damage-detail">Dent & scratch detected</div>
+                                    <span class="damage-severity high">High Severity</span>
+                                </div>
+                            </div>
+                            <div class="damage-item">
+                                <div class="damage-image">
+                                    🚗
+                                    <div class="damage-overlay detected">
+                                        <div class="damage-bbox" style="top: 30%; left: 5%; width: 25%; height: 25%;"></div>
+                                    </div>
+                                </div>
+                                <div class="damage-info">
+                                    <div class="damage-type">Left Headlight</div>
+                                    <div class="damage-detail">Cracked housing</div>
+                                    <span class="damage-severity medium">Medium Severity</span>
+                                </div>
+                            </div>
+                            <div class="damage-item">
+                                <div class="damage-image">
+                                    🚗
+                                    <div class="damage-overlay detected">
+                                        <div class="damage-bbox" style="top: 40%; left: 60%; width: 35%; height: 20%;"></div>
+                                    </div>
+                                </div>
+                                <div class="damage-info">
+                                    <div class="damage-type">Hood</div>
+                                    <div class="damage-detail">Minor crumpling</div>
+                                    <span class="damage-severity low">Low Severity</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Validation Results -->
+                    <div class="validation-section">
+                        <div class="section-title">✅ Document Validation</div>
+                        <div class="validation-list">
+                            <div class="validation-item">
+                                <div class="validation-icon pass">✓</div>
+                                <div class="validation-content">
+                                    <div class="validation-title">Policy Active & Valid</div>
+                                    <div class="validation-detail">Coverage confirmed for collision damage</div>
+                                </div>
+                            </div>
+                            <div class="validation-item">
+                                <div class="validation-icon pass">✓</div>
+                                <div class="validation-content">
+                                    <div class="validation-title">Claimant Identity Verified</div>
+                                    <div class="validation-detail">Name matches policy holder records</div>
+                                </div>
+                            </div>
+                            <div class="validation-item">
+                                <div class="validation-icon warn">⚠</div>
+                                <div class="validation-content">
+                                    <div class="validation-title">Estimate Above Average</div>
+                                    <div class="validation-detail">Repair cost 18% above regional benchmark</div>
+                                </div>
+                            </div>
+                            <div class="validation-item">
+                                <div class="validation-icon pass">✓</div>
+                                <div class="validation-content">
+                                    <div class="validation-title">Damage Consistent</div>
+                                    <div class="validation-detail">Photos match claim description</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-primary btn-full" onclick="runPipeline()">
+                        <span>🚀</span> Process Documents
+                    </button>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <!-- Accuracy Metrics -->
+                <div class="accuracy-card">
+                    <div class="accuracy-value" id="accuracyValue">97.8%</div>
+                    <div class="accuracy-label">Extraction Accuracy</div>
+                    <div class="accuracy-detail">Based on 847 validated documents</div>
+                </div>
+
+                <!-- Processing Stats -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">📊 Processing Stats</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="stats-grid">
+                            <div class="stat-item">
+                                <div class="stat-value" id="pagesProcessed">4</div>
+                                <div class="stat-label">Pages Processed</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value" id="fieldsExtracted">24</div>
+                                <div class="stat-label">Fields Extracted</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value" id="damageAreas">3</div>
+                                <div class="stat-label">Damage Areas</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value" id="processTime">2.4s</div>
+                                <div class="stat-label">Process Time</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Models Used -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">🧠 AI Models</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="model-list">
+                            <div class="model-item">
+                                <span class="model-name">OCR Engine</span>
+                                <span class="model-version">PaddleOCR v2.7</span>
+                            </div>
+                            <div class="model-item">
+                                <span class="model-name">Document Layout</span>
+                                <span class="model-version">LayoutLMv3</span>
+                            </div>
+                            <div class="model-item">
+                                <span class="model-name">Damage Detection</span>
+                                <span class="model-version">YOLOv8-custom</span>
+                            </div>
+                            <div class="model-item">
+                                <span class="model-name">Text Understanding</span>
+                                <span class="model-version">GPT-4 Vision</span>
+                            </div>
+                            <div class="model-item">
+                                <span class="model-name">Classification</span>
+                                <span class="model-version">DocVTR-fine</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- JSON Output -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">📤 Structured Output</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="output-json" id="jsonOutput">
+{
+  <span class="json-key">"claim_id"</span>: <span class="json-string">"CLM-2024-78432"</span>,
+  <span class="json-key">"policy_number"</span>: <span class="json-string">"POL-2024-78432-DE"</span>,
+  <span class="json-key">"claimant"</span>: {
+    <span class="json-key">"name"</span>: <span class="json-string">"Hans Mueller"</span>,
+    <span class="json-key">"confidence"</span>: <span class="json-number">0.987</span>
+  },
+  <span class="json-key">"loss_date"</span>: <span class="json-string">"2024-12-28"</span>,
+  <span class="json-key">"claimed_amount"</span>: <span class="json-number">12450.00</span>,
+  <span class="json-key">"damages"</span>: [
+    { <span class="json-key">"area"</span>: <span class="json-string">"front_bumper"</span>, <span class="json-key">"severity"</span>: <span class="json-string">"high"</span> },
+    { <span class="json-key">"area"</span>: <span class="json-string">"headlight"</span>, <span class="json-key">"severity"</span>: <span class="json-string">"medium"</span> }
+  ],
+  <span class="json-key">"validation_score"</span>: <span class="json-number">0.94</span>
+}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Processing Log -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">📜 Processing Log</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="log-panel" id="logPanel">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">⚡ Export Actions</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="action-buttons">
+                            <button class="btn btn-secondary" onclick="exportJSON()">
+                                <span>📤</span> Export JSON
+                            </button>
+                            <button class="btn btn-secondary" onclick="exportToES()">
+                                <span>🔍</span> Send to ES
+                            </button>
+                            <button class="btn btn-secondary" onclick="flagReview()">
+                                <span>👁️</span> Human Review
+                            </button>
+                            <button class="btn btn-secondary" onclick="sendToClaims()">
+                                <span>📋</span> To Claims System
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let processingActive = false;
+
+        function init() {
+            addLogEntry('Pipeline initialized', 'success');
+            addLogEntry('Sample document loaded: Claim Form', 'info');
+            addLogEntry('OCR completed: 4 pages processed', 'success');
+            addLogEntry('Classification: AUTO_COLLISION_CLAIM', 'info');
+            addLogEntry('Extracting fields...', 'info');
+        }
+
+        function selectSample(type) {
+            document.querySelectorAll('.sample-card').forEach(c => c.classList.remove('selected'));
+            event.currentTarget.classList.add('selected');
+            addLogEntry(`Selected: ${type} document`, 'info');
+        }
+
+        function runPipeline() {
+            if (processingActive) return;
+            processingActive = true;
+
+            const stages = ['stage1', 'stage2', 'stage3', 'stage4', 'stage5', 'stage6'];
+            const messages = [
+                'Ingesting document...',
+                'Running OCR extraction...',
+                'Classifying document type...',
+                'Extracting structured fields...',
+                'Running damage detection...',
+                'Validating extracted data...'
+            ];
+
+            let step = 0;
+
+            // Reset stages
+            stages.forEach(s => {
+                document.getElementById(s).classList.remove('active', 'complete');
+            });
+
+            const processStep = () => {
+                if (step > 0) {
+                    document.getElementById(stages[step - 1]).classList.remove('active');
+                    document.getElementById(stages[step - 1]).classList.add('complete');
+                    addLogEntry(messages[step - 1].replace('...', ' ✓'), 'success');
+                }
+
+                if (step < stages.length) {
+                    document.getElementById(stages[step]).classList.add('active');
+                    addLogEntry(messages[step], 'info');
+                    step++;
+                    setTimeout(processStep, 1200);
+                } else {
+                    addLogEntry('Pipeline complete! Ready for export.', 'success');
+                    processingActive = false;
+                    updateStats();
+                }
+            };
+
+            addLogEntry('Starting document processing pipeline...', 'info');
+            processStep();
+        }
+
+        function updateStats() {
+            document.getElementById('pagesProcessed').textContent = '4';
+            document.getElementById('fieldsExtracted').textContent = '28';
+            document.getElementById('damageAreas').textContent = '3';
+            document.getElementById('processTime').textContent = '3.2s';
+        }
+
+        function addLogEntry(message, type = 'info') {
+            const log = document.getElementById('logPanel');
+            const time = new Date().toLocaleTimeString('en-US', { hour12: false });
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+            entry.innerHTML = `
+                <span class="log-time">[${time}]</span>
+                <span class="log-message ${type}">${message}</span>
+            `;
+            log.appendChild(entry);
+            log.scrollTop = log.scrollHeight;
+        }
+
+        function exportJSON() {
+            addLogEntry('Exporting structured JSON...', 'info');
+            setTimeout(() => addLogEntry('JSON exported: claim_78432.json', 'success'), 500);
+        }
+
+        function exportToES() {
+            addLogEntry('Indexing to ElasticSearch...', 'info');
+            setTimeout(() => addLogEntry('Indexed successfully to claims-2024 index', 'success'), 800);
+        }
+
+        function flagReview() {
+            addLogEntry('Flagged for human review', 'warning');
+            addLogEntry('Added to review queue', 'info');
+        }
+
+        function sendToClaims() {
+            addLogEntry('Sending to claims processing system...', 'info');
+            setTimeout(() => addLogEntry('Claim data submitted to Shift Claims', 'success'), 1000);
+        }
+
+        // Drag and drop
+        const uploadZone = document.getElementById('uploadZone');
+        uploadZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadZone.classList.add('dragover');
+        });
+        uploadZone.addEventListener('dragleave', () => {
+            uploadZone.classList.remove('dragover');
+        });
+        uploadZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadZone.classList.remove('dragover');
+            addLogEntry('Document dropped for processing', 'success');
+        });
+
+        init();
+    </script>
+</body>
+</html>
